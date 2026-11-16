@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "pages", # <-- à ajouter
+    "catalogue", # <-- nouvelle ligne
+
 ]
 
 MIDDLEWARE = [

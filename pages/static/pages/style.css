@@ -1,0 +1,207 @@
+
+/* =========================
+   STYLE GLOBAL
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f5fc;
+    color: #252744;
+    line-height: 1.7;
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+nav {
+    background: linear-gradient(135deg, #24245c, #5145a8);
+    padding: 20px 8%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    box-shadow: 0 5px 20px rgba(35, 30, 90, 0.15);
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    position: relative;
+    transition: 0.3s;
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 2px;
+    background: #ffcf70;
+    bottom: -7px;
+    left: 0;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #ffcf70;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+/* =========================
+   CONTENU PRINCIPAL
+========================= */
+
+main {
+    width: 85%;
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 40px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(40, 40, 90, 0.07);
+    animation: apparition 0.7s ease;
+}
+
+h1 {
+    color: #5145a8;
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #29285f;
+    font-size: 25px;
+    margin: 25px 0 12px;
+}
+
+p {
+    color: #65677e;
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+/* =========================
+   BOUTONS
+========================= */
+
+button, .btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #5145a8, #7968db);
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+button:hover, .btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(81, 69, 168, 0.3);
+}
+
+/* =========================
+   FORMULAIRES
+========================= */
+
+form {
+    margin-top: 25px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0 20px;
+    border: 1px solid #dedff0;
+    border-radius: 10px;
+    background: #fafaff;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #7968db;
+    box-shadow: 0 0 0 4px rgba(121, 104, 219, 0.12);
+}
+
+/* =========================
+   CARTES
+========================= */
+
+.card {
+    background: #f8f7ff;
+    padding: 25px;
+    border-radius: 15px;
+    margin: 20px 0;
+    border: 1px solid #eceaff;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 25px rgba(40, 40, 90, 0.1);
+}
+
+/* =========================
+   PIED DE PAGE
+========================= */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    background: #24245c;
+    color: white;
+}
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 768px) {
+    nav {
+        flex-wrap: wrap;
+        gap: 18px;
+        padding: 20px;
+    }
+
+    main {
+        width: 92%;
+        padding: 22px;
+        margin: 25px auto;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}
