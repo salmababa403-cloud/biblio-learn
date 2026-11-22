@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ categorie.nom }} - BiblioLearn{% endblock %}
+
+{% block content %}
+
+    <h2>Catégorie : {{ categorie.nom }}</h2>
+
+    <p>{{ categorie.description }}</p>
+
+    <h3>Ressources disponibles</h3>
+
+    <ul>
+        {% for ressource in ressources %}
+            <li>
+                <a href="{% url 'catalogue:detail' ressource.pk %}">
+                    {{ ressource.titre }}
+                </a>
+            </li>
+        {% empty %}
+            <li>Aucune ressource dans cette catégorie.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'catalogue:categories' %}">Retour aux catégories</a>
+
+{% endblock %}
