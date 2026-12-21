@@ -1,24 +1,29 @@
+
 {% extends "base.html" %}
 
 {% block title %}Catalogue - BiblioLearn{% endblock %}
 
 {% block content %}
 
-<h2>Catalogue</h2>
+<h2>
+    {% if auteur %}
+        Ressources de {{ auteur }}
+    {% else %}
+        Catalogue
+    {% endif %}
+</h2>
 
-<!-- Formulaire de recherche et de filtrage -->
-<form method="GET">
+<form method="get">
 
     <input
         type="text"
         name="q"
-        placeholder="Rechercher par titre ou auteur..."
-        value="{{ filtres.q }}"
+        placeholder="Rechercher un titre ou un auteur"
+        value="{{ filtres.q|default:'' }}"
     >
 
     <select name="type">
         <option value="">Tous les types</option>
-
         {% for valeur, libelle in types %}
             <option value="{{ valeur }}"
                 {% if filtres.type == valeur %}selected{% endif %}>
@@ -29,7 +34,6 @@
 
     <select name="categorie">
         <option value="">Toutes les catégories</option>
-
         {% for categorie in categories %}
             <option value="{{ categorie.id }}"
                 {% if filtres.categorie == categorie.id|stringformat:"s" %}selected{% endif %}>
@@ -39,85 +43,86 @@
     </select>
 
     <label>
-        <input
-            type="checkbox"
-            name="dispo"
-            value="1"
-            {% if filtres.dispo %}checked{% endif %}
-        >
-        Disponibles uniquement
+        <input type="checkbox" name="dispo" value="1"
+            {% if filtres.dispo %}checked{% endif %}>
+        Disponibles seulement
     </label>
 
+    <label for="tri">Trier par :</label>
+    <select name="tri" id="tri">
+        <option value="">Tri par défaut</option>
+        <option value="titre" {% if filtres.tri == "titre" %}selected{% endif %}>
+            Titre (A-Z)
+        </option>
+        <option value="recent" {% if filtres.tri == "recent" %}selected{% endif %}>
+            Plus récentes d'abord
+        </option>
+        <option value="ancien" {% if filtres.tri == "ancien" %}selected{% endif %}>
+            Plus anciennes d'abord
+        </option>
+    </select>
+
     <button type="submit">Filtrer</button>
-
-    <a href="{% url 'catalogue:liste' %}">
-        Réinitialiser
-    </a>
-
 </form>
 
-<!-- Nombre de ressources -->
-<p>{{ ressources|length }} ressource(s) trouvée(s).</p>
+<p>{{ page_obj.paginator.count }} ressource(s) trouvée(s).</p>
 
-<!-- Tableau des ressources -->
-<table>
-    <thead>
-        <tr>
-            <th>Titre</th>
-            <th>Type</th>
-            <th>Catégorie</th>
-            <th>Année</th>
-            <th>Disponibilité</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for ressource in ressources %}
-
-        <tr>
-            <td>
+<div>
+    {% for ressource in page_obj %}
+        <article>
+            <h3>
                 <a href="{% url 'catalogue:detail' ressource.pk %}">
                     {{ ressource.titre }}
                 </a>
-            </td>
+            </h3>
 
-            <td>
-                {{ ressource.get_type_ressource_display }}
-            </td>
+            <p>Type : {{ ressource.get_type_ressource_display }}</p>
+            <p>Catégorie : {{ ressource.categorie.nom }}</p>
+            <p>Année : {{ ressource.annee }}</p>
 
-            <td>
-                {{ ressource.categorie.nom }}
-            </td>
+            <p>
+                Auteur(s) :
+                {% for a in ressource.auteurs.all %}
+                    <a href="{% url 'catalogue:par_auteur' a.pk %}">
+                        {{ a }}
+                    </a>{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    Non renseigné
+                {% endfor %}
+            </p>
 
-            <td>
-                {{ ressource.annee|default:"-" }}
-            </td>
+            {% if ressource.disponible %}
+                <p>Disponible</p>
+            {% else %}
+                <p>Indisponible</p>
+            {% endif %}
+        </article>
+        <hr>
+    {% empty %}
+        <p>Aucune ressource trouvée.</p>
+    {% endfor %}
+</div>
 
-            <td>
-                {% if ressource.disponible %}
-                    <span class="badge badge-ok">
-                        Disponible
-                    </span>
-                {% else %}
-                    <span class="badge badge-ko">
-                        Indisponible
-                    </span>
-                {% endif %}
-            </td>
-        </tr>
+{% if page_obj.has_other_pages %}
+<nav class="pagination">
 
-        {% empty %}
+    {% if page_obj.has_previous %}
+        <a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">
+            « Précédent
+        </a>
+    {% endif %}
 
-        <tr>
-            <td colspan="5">
-                Aucune ressource trouvée.
-            </td>
-        </tr>
+    <span>
+        Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+    </span>
 
-        {% endfor %}
+    {% if page_obj.has_next %}
+        <a href="?{{ querystring }}&page={{ page_obj.next_page_number }}">
+            Suivant »
+        </a>
+    {% endif %}
 
-    </tbody>
-</table>
+</nav>
+{% endif %}
 
 {% endblock %}

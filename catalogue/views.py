@@ -1,8 +1,22 @@
 
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, render
 
 from .models import Auteur, Categorie, Ressource
+
+
+PAR_PAGE = 3
+
+
+def paginer(request, ressources):
+    paginator = Paginator(ressources, PAR_PAGE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    params = request.GET.copy()
+    params.pop("page", None)
+
+    return page_obj, params.urlencode()
 
 
 def liste(request):
@@ -14,29 +28,38 @@ def liste(request):
     type_choisi = request.GET.get("type", "")
     categorie_choisie = request.GET.get("categorie", "")
     dispo = request.GET.get("dispo") == "1"
+    tri = request.GET.get("tri", "")
 
     if q:
         ressources = ressources.filter(
-            Q(titre__icontains=q) |
-            Q(auteurs__nom__icontains=q) |
-            Q(auteurs__prenom__icontains=q)
+            Q(titre__icontains=q)
+            | Q(auteurs__nom__icontains=q)
+            | Q(auteurs__prenom__icontains=q)
         ).distinct()
 
     if type_choisi:
-        ressources = ressources.filter(
-            type_ressource=type_choisi
-        )
+        ressources = ressources.filter(type_ressource=type_choisi)
 
     if categorie_choisie.isdigit():
-        ressources = ressources.filter(
-            categorie_id=categorie_choisie
-        )
+        ressources = ressources.filter(categorie_id=categorie_choisie)
 
     if dispo:
         ressources = ressources.filter(disponible=True)
 
+    tris = {
+        "titre": "titre",
+        "recent": "-annee",
+        "ancien": "annee",
+    }
+
+    if tri in tris:
+        ressources = ressources.order_by(tris[tri])
+
+    page_obj, querystring = paginer(request, ressources)
+
     contexte = {
-        "ressources": ressources,
+        "page_obj": page_obj,
+        "querystring": querystring,
         "types": Ressource.TYPE_CHOIX,
         "categories": Categorie.objects.all(),
         "filtres": {
@@ -44,6 +67,7 @@ def liste(request):
             "type": type_choisi,
             "categorie": categorie_choisie,
             "dispo": dispo,
+            "tri": tri,
         },
         "recherche": q,
     }
@@ -61,13 +85,18 @@ def liste_categories(request):
 
 def ressources_par_categorie(request, pk):
     categorie = get_object_or_404(Categorie, pk=pk)
+
     ressources = categorie.ressources.select_related(
         "categorie"
     ).prefetch_related("auteurs")
 
+    page_obj, querystring = paginer(request, ressources)
+
     return render(request, "catalogue/ressources_categorie.html", {
         "categorie": categorie,
-        "ressources": ressources,
+        "page_obj": page_obj,
+        "querystring": querystring,
+        "ressources": page_obj,
     })
 
 
@@ -81,20 +110,29 @@ def detail(request, pk):
 
 def par_auteur(request, pk):
     auteur = get_object_or_404(Auteur, pk=pk)
+
     ressources = auteur.ressources.select_related(
         "categorie"
     ).prefetch_related("auteurs")
 
+    page_obj, querystring = paginer(request, ressources)
+
     return render(request, "catalogue/liste.html", {
-        "ressources": ressources,
+        "page_obj": page_obj,
+        "querystring": querystring,
         "types": Ressource.TYPE_CHOIX,
         "categories": Categorie.objects.all(),
-        "filtres": {
-            "q": "",
-            "type": "",
-            "categorie": "",
-            "dispo": False,
-        },
+        "filtres": {},
         "recherche": "",
         "auteur": auteur,
+    })
+
+
+def auteurs(request):
+    liste_auteurs = Auteur.objects.annotate(
+        nb=Count("ressources")
+    )
+
+    return render(request, "catalogue/auteurs.html", {
+        "auteurs": liste_auteurs,
     })
