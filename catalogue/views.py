@@ -1,18 +1,55 @@
+
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
-from .models import Ressource, Categorie
+from .models import Auteur, Categorie, Ressource
+
+
 def liste(request):
-    recherche = request.GET.get("q", "")
+    ressources = Ressource.objects.select_related(
+        "categorie"
+    ).prefetch_related("auteurs")
 
-    ressources = Ressource.objects.select_related("categorie")
+    q = request.GET.get("q", "").strip()
+    type_choisi = request.GET.get("type", "")
+    categorie_choisie = request.GET.get("categorie", "")
+    dispo = request.GET.get("dispo") == "1"
 
-    if recherche:
-        ressources = ressources.filter(titre__icontains=recherche)
+    if q:
+        ressources = ressources.filter(
+            Q(titre__icontains=q) |
+            Q(auteurs__nom__icontains=q) |
+            Q(auteurs__prenom__icontains=q)
+        ).distinct()
 
-    return render(request, "catalogue/liste.html", {
+    if type_choisi:
+        ressources = ressources.filter(
+            type_ressource=type_choisi
+        )
+
+    if categorie_choisie.isdigit():
+        ressources = ressources.filter(
+            categorie_id=categorie_choisie
+        )
+
+    if dispo:
+        ressources = ressources.filter(disponible=True)
+
+    contexte = {
         "ressources": ressources,
-        "recherche": recherche,
-    })
+        "types": Ressource.TYPE_CHOIX,
+        "categories": Categorie.objects.all(),
+        "filtres": {
+            "q": q,
+            "type": type_choisi,
+            "categorie": categorie_choisie,
+            "dispo": dispo,
+        },
+        "recherche": q,
+    }
+
+    return render(request, "catalogue/liste.html", contexte)
+
 
 def liste_categories(request):
     categories = Categorie.objects.all()
@@ -21,15 +58,43 @@ def liste_categories(request):
         "categories": categories,
     })
 
+
 def ressources_par_categorie(request, pk):
     categorie = get_object_or_404(Categorie, pk=pk)
-    ressources = Ressource.objects.filter(categorie=categorie)
+    ressources = categorie.ressources.select_related(
+        "categorie"
+    ).prefetch_related("auteurs")
 
     return render(request, "catalogue/ressources_categorie.html", {
         "categorie": categorie,
         "ressources": ressources,
     })
 
+
 def detail(request, pk):
     ressource = get_object_or_404(Ressource, pk=pk)
-    return render(request, "catalogue/detail.html", {"ressource": ressource})
+
+    return render(request, "catalogue/detail.html", {
+        "ressource": ressource,
+    })
+
+
+def par_auteur(request, pk):
+    auteur = get_object_or_404(Auteur, pk=pk)
+    ressources = auteur.ressources.select_related(
+        "categorie"
+    ).prefetch_related("auteurs")
+
+    return render(request, "catalogue/liste.html", {
+        "ressources": ressources,
+        "types": Ressource.TYPE_CHOIX,
+        "categories": Categorie.objects.all(),
+        "filtres": {
+            "q": "",
+            "type": "",
+            "categorie": "",
+            "dispo": False,
+        },
+        "recherche": "",
+        "auteur": auteur,
+    })

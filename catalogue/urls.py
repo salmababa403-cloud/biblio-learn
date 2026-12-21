@@ -8,4 +8,6 @@ urlpatterns = [
     path("categories/", views.liste_categories, name="categories"),
     path("categorie/<int:pk>/", views.ressources_par_categorie, name="ressources_categorie"),
     path("<int:pk>/", views.detail, name="detail"),
+    path("auteur/<int:pk>/", views.par_auteur, name="par_auteur"),
+    
 ]
