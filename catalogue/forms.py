@@ -1,8 +1,6 @@
-
 from datetime import date
-
 from django import forms
-from .models import Ressource
+from .models import Categorie, Ressource
 
 
 class RessourceForm(forms.ModelForm):
@@ -23,42 +21,35 @@ class RessourceForm(forms.ModelForm):
             "auteurs": forms.CheckboxSelectMultiple,
         }
         help_texts = {
-            "isbn": "10 ou 13 chiffres, tirets autorisés.",
+            "isbn": "10 ou 13 chiffres, tirets autorisés. Facultatif.",
         }
 
     def clean_titre(self):
         titre = self.cleaned_data["titre"].strip()
-
         if len(titre) < 3:
             raise forms.ValidationError(
                 "Le titre doit contenir au moins 3 caractères."
             )
-
         return titre
 
     def clean_annee(self):
         annee = self.cleaned_data["annee"]
-
         if annee is not None and annee > date.today().year:
             raise forms.ValidationError(
                 "L'année ne peut pas être dans le futur."
             )
-
         return annee
 
     def clean_isbn(self):
         isbn = self.cleaned_data["isbn"].replace("-", "").replace(" ", "")
-
         if isbn and (not isbn.isdigit() or len(isbn) not in (10, 13)):
             raise forms.ValidationError(
                 "L'ISBN doit contenir 10 ou 13 chiffres."
             )
-
         return isbn
 
     def clean(self):
         donnees = super().clean()
-
         if (
             donnees.get("type_ressource") == "livre"
             and not donnees.get("isbn")
@@ -67,5 +58,13 @@ class RessourceForm(forms.ModelForm):
                 "isbn",
                 "L'ISBN est obligatoire pour un livre."
             )
-
         return donnees
+
+
+class CategorieForm(forms.ModelForm):
+    class Meta:
+        model = Categorie
+        fields = ["nom", "description"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+        }

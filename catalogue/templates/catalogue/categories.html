@@ -4,18 +4,24 @@
 
 {% block content %}
 
-    <h2>Liste des catégories</h2>
+<h2>Liste des catégories</h2>
 
-    <ul>
-        {% for categorie in categories %}
-          <li>
+<p>
+    <a class="bouton" href="{% url 'catalogue:categorie_creer' %}">
+        + Ajouter une catégorie
+    </a>
+</p>
+
+<ul>
+    {% for categorie in categories %}
+        <li>
             <a href="{% url 'catalogue:ressources_categorie' categorie.pk %}">
-             {{ categorie.nom }}
+                {{ categorie.nom }}
             </a>
-          </li>
-        {% empty %}
-            <li>Aucune catégorie disponible.</li>
-        {% endfor %}
-    </ul>
+        </li>
+    {% empty %}
+        <li>Aucune catégorie disponible.</li>
+    {% endfor %}
+</ul>
 
 {% endblock %}

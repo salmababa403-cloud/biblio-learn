@@ -17,6 +17,7 @@
 
     <ul>
         <li>Catégorie : {{ ressource.categorie.nom }}</li>
+        <li>ISBN : {{ ressource.isbn|default:"non renseigné" }}</li>
         <li>
             Auteur(s) :
             {% for a in ressource.auteurs.all %}
@@ -31,6 +32,11 @@
 
     <h3>Résumé</h3>
     <p>{{ ressource.resume|default:"Aucun résumé pour cette ressource." }}</p>
+
+    <p>
+        <a class="bouton" href="{% url 'catalogue:modifier' ressource.pk %}">Modifier</a>
+        <a class="bouton bouton-danger" href="{% url 'catalogue:supprimer' ressource.pk %}">Supprimer</a>
+    </p>
 
     <p><a href="{% url 'catalogue:liste' %}">Retour au catalogue</a></p>
 {% endblock %}

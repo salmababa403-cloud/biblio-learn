@@ -1,10 +1,10 @@
-
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Auteur, Categorie, Ressource
-
+from .forms import RessourceForm, CategorieForm
 
 PAR_PAGE = 3
 
@@ -12,10 +12,8 @@ PAR_PAGE = 3
 def paginer(request, ressources):
     paginator = Paginator(ressources, PAR_PAGE)
     page_obj = paginator.get_page(request.GET.get("page"))
-
     params = request.GET.copy()
     params.pop("page", None)
-
     return page_obj, params.urlencode()
 
 
@@ -46,12 +44,7 @@ def liste(request):
     if dispo:
         ressources = ressources.filter(disponible=True)
 
-    tris = {
-        "titre": "titre",
-        "recent": "-annee",
-        "ancien": "annee",
-    }
-
+    tris = {"titre": "titre", "recent": "-annee", "ancien": "annee"}
     if tri in tris:
         ressources = ressources.order_by(tris[tri])
 
@@ -77,15 +70,15 @@ def liste(request):
 
 def liste_categories(request):
     categories = Categorie.objects.all()
-
-    return render(request, "catalogue/categories.html", {
-        "categories": categories,
-    })
+    return render(
+        request,
+        "catalogue/categories.html",
+        {"categories": categories}
+    )
 
 
 def ressources_par_categorie(request, pk):
     categorie = get_object_or_404(Categorie, pk=pk)
-
     ressources = categorie.ressources.select_related(
         "categorie"
     ).prefetch_related("auteurs")
@@ -102,15 +95,15 @@ def ressources_par_categorie(request, pk):
 
 def detail(request, pk):
     ressource = get_object_or_404(Ressource, pk=pk)
-
-    return render(request, "catalogue/detail.html", {
-        "ressource": ressource,
-    })
+    return render(
+        request,
+        "catalogue/detail.html",
+        {"ressource": ressource}
+    )
 
 
 def par_auteur(request, pk):
     auteur = get_object_or_404(Auteur, pk=pk)
-
     ressources = auteur.ressources.select_related(
         "categorie"
     ).prefetch_related("auteurs")
@@ -129,10 +122,97 @@ def par_auteur(request, pk):
 
 
 def auteurs(request):
-    liste_auteurs = Auteur.objects.annotate(
-        nb=Count("ressources")
+    liste_auteurs = Auteur.objects.annotate(nb=Count("ressources"))
+    return render(
+        request,
+        "catalogue/auteurs.html",
+        {"auteurs": liste_auteurs}
     )
 
-    return render(request, "catalogue/auteurs.html", {
-        "auteurs": liste_auteurs,
+
+# CREATE RESSOURCE
+def creer(request):
+    if request.method == "POST":
+        form = RessourceForm(request.POST)
+        if form.is_valid():
+            ressource = form.save()
+            messages.success(
+                request,
+                f"La ressource « {ressource.titre} » a été créée."
+            )
+            return redirect("catalogue:detail", pk=ressource.pk)
+    else:
+        form = RessourceForm()
+
+    return render(request, "catalogue/formulaire.html", {
+        "form": form,
+        "titre_page": "Ajouter une ressource",
+        "bouton": "Créer",
+    })
+
+
+# UPDATE RESSOURCE
+def modifier(request, pk):
+    ressource = get_object_or_404(Ressource, pk=pk)
+
+    if request.method == "POST":
+        form = RessourceForm(request.POST, instance=ressource)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f"La ressource « {ressource.titre} » a été modifiée."
+            )
+            return redirect("catalogue:detail", pk=ressource.pk)
+    else:
+        form = RessourceForm(instance=ressource)
+
+    return render(request, "catalogue/formulaire.html", {
+        "form": form,
+        "titre_page": f"Modifier : {ressource.titre}",
+        "bouton": "Enregistrer",
+    })
+
+
+# DELETE RESSOURCE
+def supprimer(request, pk):
+    ressource = get_object_or_404(Ressource, pk=pk)
+
+    if request.method == "POST":
+        titre = ressource.titre
+        ressource.delete()
+        messages.success(
+            request,
+            f"La ressource « {titre} » a été supprimée."
+        )
+        return redirect("catalogue:liste")
+
+    return render(
+        request,
+        "catalogue/confirmer_suppression.html",
+        {"ressource": ressource}
+    )
+
+
+# CREATE CATEGORIE
+def categorie_creer(request):
+    if request.method == "POST":
+        form = CategorieForm(request.POST)
+        if form.is_valid():
+            categorie = form.save()
+            messages.success(
+                request,
+                f"La catégorie « {categorie.nom} » a été créée."
+            )
+            return redirect(
+                "catalogue:ressources_categorie",
+                pk=categorie.pk
+            )
+    else:
+        form = CategorieForm()
+
+    return render(request, "catalogue/formulaire.html", {
+        "form": form,
+        "titre_page": "Ajouter une catégorie",
+        "bouton": "Créer",
     })

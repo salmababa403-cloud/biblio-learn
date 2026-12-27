@@ -13,6 +13,12 @@
     {% endif %}
 </h2>
 
+<p>
+    <a class="bouton" href="{% url 'catalogue:creer' %}">
+        + Ajouter une ressource
+    </a>
+</p>
+
 <form method="get">
 
     <input
@@ -78,7 +84,8 @@
 
             <p>Type : {{ ressource.get_type_ressource_display }}</p>
             <p>Catégorie : {{ ressource.categorie.nom }}</p>
-            <p>Année : {{ ressource.annee }}</p>
+            <p>ISBN : {{ ressource.isbn|default:"non renseigné" }}</p>
+            <p>Année : {{ ressource.annee|default:"non renseignée" }}</p>
 
             <p>
                 Auteur(s) :

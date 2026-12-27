@@ -212,3 +212,36 @@ th { background: #f0f3f7; }
 #e6e9ee; font-size: 0.85em; }
 .badge-ok { background: #dff3e3; color: #1d6b32; }
 .badge-ko { background: #fbe3e3; color: #9b2222; }
+.bouton {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: #1f3a5f;
+    color: white;
+    text-decoration: none;
+}
+
+.bouton-danger,
+button.danger {
+    background: #9b2222;
+}
+
+.messages {
+    list-style: none;
+    padding: 0;
+}
+
+.messages li {
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+
+.messages .success {
+    background: #dff3e3;
+    color: #1d6b32;
+}
+
+.errorlist {
+    color: #9b2222;
+}
